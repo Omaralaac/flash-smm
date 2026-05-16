@@ -1,0 +1,282 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-white mb-1">
+                <i class="fas fa-clock-rotate-left me-2" style="color:#22d3ee;"></i>
+                سجل الطلبات 📋
+            </h2>
+
+            <p class="mb-0" style="color:#94a3b8;">
+                جميع الطلبات الخاصة بحسابك
+            </p>
+
+        </div>
+
+        <a href="{% url 'new_order' %}" class="new-order-btn">
+            <i class="fas fa-plus"></i>
+            طلب جديد
+        </a>
+
+    </div>
+
+    <!-- ================= TABLE ================= -->
+
+    <div class="orders-card">
+
+        <div class="table-responsive">
+
+            <table class="table custom-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الخدمة</th>
+                        <th>الرابط</th>
+                        <th>الكمية</th>
+                        <th>السعر</th>
+                        <th class="text-center">الحالة</th>
+                        <th>التاريخ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <!-- ID -->
+                        <td>
+                            <span class="order-id">#{{ order.id }}</span>
+                        </td>
+
+                        <!-- SERVICE -->
+                        <td>
+                            <div class="service-box">
+                                <span class="service-name">{{ order.service.name }}</span>
+                                <small>
+                                    Provider ID: {{ order.provider_order_id|default:"---" }}
+                                </small>
+                            </div>
+                        </td>
+
+                        <!-- LINK -->
+                        <td>
+                            <a href="{{ order.link }}" target="_blank" rel="noopener" class="link-btn">
+                                <i class="fas fa-arrow-up-right-from-square"></i>
+                                فتح
+                            </a>
+                        </td>
+
+                        <!-- QUANTITY -->
+                        <td>
+                            <span class="quantity-badge">
+                                {{ order.quantity }}
+                            </span>
+                        </td>
+
+                        <!-- PRICE -->
+                        <td>
+                            <span class="price-text">
+                                ${{ order.total_price|floatformat:4 }}
+                            </span>
+                        </td>
+
+                        <!-- STATUS -->
+                        <td class="text-center">
+
+                            {% if order.status == 'Completed' %}
+
+                            <span class="status-badge completed">
+                                <i class="fas fa-circle-check"></i>
+                                مكتمل
+                            </span>
+
+                            {% elif order.status == 'Processing' or order.status == 'In progress' %}
+
+                            <span class="status-badge processing">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                جاري التنفيذ
+                            </span>
+
+                            {% elif order.status == 'Pending' %}
+
+                            <span class="status-badge pending">
+                                <i class="fas fa-clock"></i>
+                                قيد الانتظار
+                            </span>
+
+                            {% elif order.status == 'Canceled' or order.status == 'Cancelled' %}
+
+                            <span class="status-badge cancelled">
+                                <i class="fas fa-xmark"></i>
+                                ملغي
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-badge other">
+                                {{ order.status }}
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- DATE -->
+                        <td>
+                            <span class="date-text">
+                                {{ order.created_at|date:"Y-m-d H:i" }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-box">
+                                <i class="fas fa-box-open"></i>
+                                <h4>لا يوجد طلبات حتى الآن</h4>
+                                <p>قم بإنشاء أول طلب داخل لوحة التحكم</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= STYLE ================= -->
+
+<style>
+
+    .new-order-btn {
+        background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+        color: white;
+        padding: 13px 22px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: .3s;
+    }
+
+        .new-order-btn:hover {
+            transform: translateY(-3px);
+            color: white;
+        }
+
+    .orders-card {
+        background: linear-gradient(145deg, #111827, #0f172a);
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,.05);
+        overflow: hidden;
+    }
+
+    .custom-table {
+        color: white;
+    }
+
+        .custom-table thead th {
+            color: #94a3b8;
+            padding: 18px;
+            border: none;
+        }
+
+        .custom-table tbody td {
+            padding: 18px;
+            border: none;
+        }
+
+    .order-id {
+        color: #94a3b8;
+        font-weight: bold;
+    }
+
+    .service-name {
+        font-weight: 700;
+    }
+
+    .link-btn {
+        color: #22d3ee;
+        text-decoration: none;
+    }
+
+    .quantity-badge {
+        background: rgba(255,255,255,.05);
+        padding: 8px 12px;
+        border-radius: 10px;
+    }
+
+    .price-text {
+        color: #4ade80;
+        font-weight: bold;
+    }
+
+    .status-badge {
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .completed {
+        background: rgba(34,197,94,.12);
+        color: #4ade80;
+    }
+
+    .processing {
+        background: rgba(59,130,246,.12);
+        color: #60a5fa;
+    }
+
+    .pending {
+        background: rgba(245,158,11,.12);
+        color: #fbbf24;
+    }
+
+    .cancelled {
+        background: rgba(239,68,68,.12);
+        color: #f87171;
+    }
+
+    .other {
+        background: rgba(255,255,255,.08);
+        color: #cbd5e1;
+    }
+
+    .date-text {
+        color: #94a3b8;
+    }
+
+    .empty-box {
+        text-align: center;
+        padding: 60px;
+    }
+
+        .empty-box i {
+            font-size: 60px;
+            color: #334155;
+            margin-bottom: 15px;
+        }
+</style>
+
+{% endblock %}

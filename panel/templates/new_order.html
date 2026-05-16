@@ -1,0 +1,562 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8 col-xl-7">
+
+        <!-- ================= CARD ================= -->
+
+        <div class="order-card">
+
+            <!-- TITLE -->
+
+            <div class="text-center mb-4">
+
+                <h2 class="fw-bold text-white mb-2">
+                    إنشاء طلب جديد
+                    <span style="color:#22d3ee;">🚀</span>
+                </h2>
+
+                <p style="color:#94a3b8;">
+                    اختر الخدمة المناسبة وابدأ الطلب بسهولة
+                </p>
+
+            </div>
+
+            <!-- ALERTS -->
+            {% if error %}
+
+            <div class="custom-alert danger-alert mb-4">
+
+                <i class="fas fa-circle-exclamation"></i>
+
+                {{ error }}
+
+            </div>
+
+            {% endif %}
+
+            {% if success %}
+
+            <div class="custom-alert success-alert mb-4">
+
+                <i class="fas fa-circle-check"></i>
+
+                {{ success }}
+
+            </div>
+
+            {% endif %}
+
+            <!-- ================= FORM ================= -->
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- CATEGORY -->
+
+                <div class="mb-4">
+
+                    <label class="custom-label">
+
+                        <i class="fas fa-layer-group"></i>
+
+                        الفئة
+
+                    </label>
+
+                    <select id="categorySelect"
+                            class="custom-input"
+                            onchange="loadServices(this.value)">
+
+                        <option value="" selected disabled>
+                            اختر الفئة...
+                        </option>
+
+                        {% for cat in categories %}
+
+                        <option value="{{ cat.id }}">
+                            {{ cat.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- SERVICE -->
+
+                <div class="mb-4">
+
+                    <label class="custom-label">
+
+                        <i class="fas fa-tags"></i>
+
+                        اختر الخدمة
+
+                    </label>
+
+                    <select name="service"
+                            id="serviceSelect"
+                            class="custom-input"
+                            required
+                            disabled
+                            onchange="updateServiceDetails()">
+
+                        <option value="" selected disabled>
+                            اختر الفئة أولاً...
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- SERVICE DETAILS -->
+
+                <div id="serviceDetails"
+                     class="row g-3 mb-4"
+                     style="display:none;">
+
+                    <div class="col-4">
+
+                        <div class="detail-box">
+
+                            <small>السعر / 1000</small>
+
+                            <h6 id="detailPrice">
+                                $0
+                            </h6>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div class="detail-box">
+
+                            <small>أدنى كمية</small>
+
+                            <h6 id="detailMin">
+                                0
+                            </h6>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <div class="detail-box">
+
+                            <small>أقصى كمية</small>
+
+                            <h6 id="detailMax">
+                                0
+                            </h6>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- LINK -->
+
+                <div class="mb-4">
+
+                    <label class="custom-label">
+
+                        <i class="fas fa-link"></i>
+
+                        الرابط (Link)
+
+                    </label>
+
+                    <input type="url"
+                           name="link"
+                           class="custom-input"
+                           placeholder="https://social-link.com/..."
+                           required>
+
+                </div>
+
+                <!-- QUANTITY -->
+
+                <div class="mb-4">
+
+                    <label class="custom-label">
+
+                        <i class="fas fa-chart-column"></i>
+
+                        الكمية
+
+                    </label>
+
+                    <input type="number"
+                           name="quantity"
+                           id="quantityInput"
+                           class="custom-input"
+                           placeholder="أدخل الكمية المطلوبة"
+                           required
+                           oninput="calculatePrice()">
+
+                </div>
+
+                <!-- TOTAL -->
+
+                <div class="total-card mb-4">
+
+                    <div>
+
+                        <small>
+                            التكلفة الإجمالية
+                        </small>
+
+                        <h3 id="totalCost">
+                            $0.0000
+                        </h3>
+
+                    </div>
+
+                    <div class="total-icon">
+
+                        <i class="fas fa-dollar-sign"></i>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+
+                <button type="submit" class="submit-btn">
+
+                    <i class="fas fa-paper-plane"></i>
+
+                    تأكيد الطلب وإرسال
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= STYLE ================= -->
+
+<style>
+
+    .order-card {
+        background: linear-gradient( 145deg, #111827, #0f172a );
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,.05);
+        padding: 35px;
+        box-shadow: 0 0 40px rgba(139,92,246,.12);
+    }
+
+    /* ================= LABEL ================= */
+
+    .custom-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        color: #94a3b8;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .custom-label i {
+            color: #22d3ee;
+        }
+
+    /* ================= INPUT ================= */
+
+    .custom-input {
+        width: 100%;
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 16px;
+        padding: 15px 18px;
+        color: white;
+        outline: none;
+        transition: .25s;
+    }
+
+        .custom-input:focus {
+            border-color: #22d3ee;
+            box-shadow: 0 0 20px rgba(34,211,238,.15);
+        }
+
+        .custom-input::placeholder {
+            color: #64748b;
+        }
+
+    option {
+        background: #0f172a;
+    }
+
+    /* ================= DETAILS ================= */
+
+    .detail-box {
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(255,255,255,.05);
+        border-radius: 16px;
+        padding: 18px;
+        text-align: center;
+        transition: .25s;
+    }
+
+        .detail-box:hover {
+            transform: translateY(-3px);
+            border-color: rgba(34,211,238,.25);
+        }
+
+        .detail-box small {
+            display: block;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .detail-box h6 {
+            margin: 0;
+            font-size: 18px;
+            color: #22d3ee;
+            font-weight: bold;
+        }
+
+    /* ================= TOTAL ================= */
+
+    .total-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient( 135deg, rgba(139,92,246,.15), rgba(34,211,238,.08) );
+        border: 1px solid rgba(255,255,255,.05);
+        border-radius: 18px;
+        padding: 20px 22px;
+    }
+
+        .total-card small {
+            color: #cbd5e1;
+        }
+
+        .total-card h3 {
+            margin: 5px 0 0;
+            color: #22d3ee;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+    .total-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient( 135deg, #8b5cf6, #22d3ee );
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+    }
+
+    /* ================= BUTTON ================= */
+
+    .submit-btn {
+        width: 100%;
+        border: none;
+        background: linear-gradient( 135deg, #8b5cf6, #22d3ee );
+        color: white;
+        padding: 16px;
+        border-radius: 18px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: .3s;
+        box-shadow: 0 0 30px rgba(139,92,246,.2);
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 35px rgba(34,211,238,.25);
+        }
+
+    /* ================= ALERTS ================= */
+
+    .custom-alert {
+        padding: 14px 18px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .danger-alert {
+        background: rgba(239,68,68,.12);
+        color: #f87171;
+        border: 1px solid rgba(239,68,68,.2);
+    }
+
+    .success-alert {
+        background: rgba(34,197,94,.12);
+        color: #4ade80;
+        border: 1px solid rgba(34,197,94,.2);
+    }
+</style>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+    // ================= LOAD SERVICES =================
+
+    function loadServices(categoryId) {
+
+        const serviceSelect =
+            document.getElementById('serviceSelect');
+
+        const details =
+            document.getElementById('serviceDetails');
+
+        serviceSelect.disabled = true;
+
+        serviceSelect.innerHTML =
+            '<option value="" selected disabled>جاري التحميل...</option>';
+
+        details.style.display = 'none';
+
+        fetch(`/get-services-by-category/?category_id=${categoryId}`)
+
+            .then(response => response.json())
+
+            .then(data => {
+
+                serviceSelect.innerHTML =
+                    '<option value="" selected disabled>اختر الخدمة...</option>';
+
+                data.forEach(service => {
+
+                    const option =
+                        document.createElement('option');
+
+                    option.value = service.id;
+
+                    option.textContent =
+                        service.provider_id +
+                        " - " +
+                        service.name +
+                        " - $" +
+                        service.price_per_1k;
+
+                    option.setAttribute(
+                        'data-price',
+                        service.price_per_1k
+                    );
+
+                    option.setAttribute(
+                        'data-min',
+                        service.min_amount
+                    );
+
+                    option.setAttribute(
+                        'data-max',
+                        service.max_amount
+                    );
+
+                    serviceSelect.appendChild(option);
+                });
+
+                serviceSelect.disabled = false;
+            })
+
+            .catch(error => {
+
+                console.error('Error:', error);
+
+                serviceSelect.innerHTML =
+                    '<option value="" selected disabled>حدث خطأ</option>';
+            });
+    }
+
+    // ================= UPDATE DETAILS =================
+
+    function updateServiceDetails() {
+
+        const select =
+            document.getElementById('serviceSelect');
+
+        const details =
+            document.getElementById('serviceDetails');
+
+        const selectedOption =
+            select.options[select.selectedIndex];
+
+        if (selectedOption.value) {
+
+            details.style.display = 'flex';
+
+            document.getElementById('detailPrice').innerText =
+                '$' + selectedOption.getAttribute('data-price');
+
+            document.getElementById('detailMin').innerText =
+                selectedOption.getAttribute('data-min');
+
+            document.getElementById('detailMax').innerText =
+                selectedOption.getAttribute('data-max');
+
+            document.getElementById('quantityInput').placeholder =
+                "بين " +
+                selectedOption.getAttribute('data-min') +
+                " و " +
+                selectedOption.getAttribute('data-max');
+
+            calculatePrice();
+        }
+    }
+
+    // ================= CALCULATE =================
+
+    function calculatePrice() {
+
+        const select =
+            document.getElementById('serviceSelect');
+
+        const quantity =
+            document.getElementById('quantityInput').value;
+
+        const display =
+            document.getElementById('totalCost');
+
+        if (select.selectedIndex <= 0)
+            return;
+
+        const selectedOption =
+            select.options[select.selectedIndex];
+
+        const pricePer1k =
+            selectedOption.getAttribute('data-price');
+
+        if (pricePer1k && quantity) {
+
+            const total =
+                (parseFloat(pricePer1k) / 1000)
+                * parseInt(quantity);
+
+            display.innerText =
+                '$' + total.toFixed(4);
+
+        } else {
+
+            display.innerText =
+                '$0.0000';
+        }
+    }
+
+</script>
+
+{% endblock %}

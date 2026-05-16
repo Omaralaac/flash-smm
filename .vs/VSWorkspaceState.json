@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\panel",
+    "\\panel\\migrations",
+    "\\panel\\templates",
+    "\\panel\\templates\\auth",
+    "\\smm_pro"
+  ],
+  "SelectedNode": "\\smm_pro\\urls.py",
+  "PreviewInSolutionExplorer": false
+}
